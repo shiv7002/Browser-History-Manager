@@ -1,0 +1,114 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_URL_LEN 100
+
+// Node structure for browser history
+typedef struct Node {
+    char url[MAX_URL_LEN];
+    struct Node *prev, *next;
+} Node;
+
+Node *current = NULL;  // current page pointer
+
+// Function to visit a new URL
+void visit(char *url) {
+    Node *newNode = (Node *)malloc(sizeof(Node));
+    strcpy(newNode->url, url);
+    newNode->prev = current;
+    newNode->next = NULL;
+
+    if (current != NULL) {
+        // Remove forward history
+        Node *temp = current->next;
+        while (temp) {
+            Node *toFree = temp;
+            temp = temp->next;
+            free(toFree);
+        }
+        current->next = newNode;
+    }
+    current = newNode;
+    printf("Visited: %s\n", url);
+}
+
+// Function to go back
+void back() {
+    if (current == NULL || current->prev == NULL) {
+        printf("No previous page.\n");
+        return;
+    }
+    current = current->prev;
+    printf("Back to: %s\n", current->url);
+}
+
+// Function to go forward
+void forward() {
+    if (current == NULL || current->next == NULL) {
+        printf("No forward page.\n");
+        return;
+    }
+    current = current->next;
+    printf("Forward to: %s\n", current->url);
+}
+
+// Function to display history
+void showHistory() {
+    if (current == NULL) {
+        printf("History is empty.\n");
+        return;
+    }
+
+    Node *temp = current;
+    // Move to the start
+    while (temp->prev) temp = temp->prev;
+
+    printf("\n--- Browser History ---\n");
+    while (temp) {
+        if (temp == current)
+            printf("-> %s (current)\n", temp->url);
+        else
+            printf("   %s\n", temp->url);
+        temp = temp->next;
+    }
+    printf("-----------------------\n");
+}
+
+int main() {
+    int choice;
+    char url[MAX_URL_LEN];
+
+    while (1) {
+        printf("\nBrowser History Manager\n");
+        printf("1. Visit URL\n");
+        printf("2. Back\n");
+        printf("3. Forward\n");
+        printf("4. Show History\n");
+        printf("5. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter URL: ");
+                scanf("%s", url);
+                visit(url);
+                break;
+            case 2:
+                back();
+                break;
+            case 3:
+                forward();
+                break;
+            case 4:
+                showHistory();
+                break;
+            case 5:
+                printf("Exiting...\n");
+                return 0;
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
